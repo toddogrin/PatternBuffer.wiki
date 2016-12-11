@@ -4,7 +4,7 @@ The goal of this User's Guide is to help you to understand and use PatternBuffer
 #Schema Language#
 PatternBuffers rely on a schema language to define types, type fields, enums, and relationships between these elements. These schema files end in the ".pb" file extension.
 
-The PatternBuffer schema language is described here, in this user's guide, but it is also provided as a [GOLD grammar file](https://bitbucket.org/ToddOfWar/patternbuffer/src/d22a8ac44e25df766bc989a3de712a2872159248/PatternBuffer.grm) as part of the code base. If you are writing a PatternBuffer compiler and you prefer another code generation technology, it should be trivial to convert the GOLD grammar file to the format of your choosing.
+The PatternBuffer schema language is described here, in this user's guide, but it is also provided as a [GOLD grammar file](https://tbd/PatternBuffer.grm) as part of the code base. If you are writing a PatternBuffer compiler and you prefer another code generation technology, it should be trivial to convert the GOLD grammar file to the format of your choosing.
 
 ##General Name Format##
 
