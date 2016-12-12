@@ -14,7 +14,7 @@ The specification below describes the binary format as a sort of grammar. It use
 
 # Binary Specification #
 
-##*<Invariant> = <Short> | <UShort> | <Int> | <UInt> | <Long> | <ULong>*##
+##*{Invariant} = {Short} | <UShort> | <Int> | <UInt> | <Long> | <ULong>*##
 Invariant primitives are stored using the full number of bytes for their particular type, regardless of the actual value.
 
 ##*<Short> = 2 bytes*##
