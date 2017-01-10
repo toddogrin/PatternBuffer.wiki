@@ -49,7 +49,6 @@ The "pb.path" hint is applied to types or enums and defines the subdirectory pat
 For example, assume your output directory is "c:\Temp\Whatever". If this is in your type definition:
 
 ```
-#!c#
 type Thing(1) {
     [pb.path="Foo/Bar"]
     int a;
@@ -63,7 +62,6 @@ type Thing(1) {
 The "pb.comment" hint is applied to types or enums and defines a class-level comment that should be applied to the generated type or enum.  For example:
 
 ```
-#!c#
 type Thing(1) {
     [pb.comment="This is a thing!"]
     int whatever;
@@ -72,7 +70,6 @@ type Thing(1) {
 
 This should generate code like so:
 ```
-#!java
 /**
  * This is a thing!
  */
