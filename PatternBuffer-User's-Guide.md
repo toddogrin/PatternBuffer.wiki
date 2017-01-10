@@ -44,7 +44,6 @@ Every schema file must contain a "name" directive, which defines the name of the
 
 For example:
 ```
-#!c#
 name Foobar;
 ```
 If this is at the top of your schema, this name declaration would, in C#, produce a FoobarPatternBuffer class capable of serializing and deserializing all types defined in the schema.
@@ -54,7 +53,6 @@ If this is at the top of your schema, this name declaration would, in C#, produc
 PatternBuffer enums work like enums in any other language. Unlike types, enums do not require an ID in their definition.
 
 ```
-#!c#
 enum MonsterType {
     scary,
     yucky,
@@ -91,7 +89,6 @@ Type IDs can be any number between 0 and 32767. If you have more than that many 
 Here is an example of a simple type representing a point in 2D space. It has type ID 1.
 
 ```
-#!c#
 type(1) Point {
     float x;
     float y;
@@ -104,7 +101,6 @@ type(1) Point {
 Abstract PatternBuffer types let you develop inheritance hierarchies and makes sharing collections of properties easy.  To define an abstract type, do not specify a type ID.
 
 ```
-#!c#
 type() Animal { // No type ID; this is an abstract type
     float weight;
 }
@@ -113,7 +109,6 @@ type() Animal { // No type ID; this is an abstract type
 To derive a type, use the ":" character to define which type to derive from. You can even derive an abstract type from another abstract type.
 
 ```
-#!c#
 type() Mammal : Animal { // A Mammal is an Animal
     string furColor;
 }
@@ -127,7 +122,6 @@ Only types with type IDs can be instantiated, serialized and deserialized. That 
 Abstract types can have zero properties, like a "marker interface," if that is useful to you.
 
 ```
-#!c#
 type() Event {
     // Nothing here! That's OK.    
 }
@@ -190,7 +184,6 @@ You might notice there is no vshort. This is because signed variants require an 
 Enums can be used like primitives in other types or abstract types.
 
 ```
-#!c#
 enum MonsterType {
     scary,
     yucky,
@@ -208,7 +201,6 @@ type(1) Monster {
 Reference fields are basically embedded objects, or object references. To declare a reference field, use the name of another type as the type for the field.
 
 ```
-#!c#
 type(1) Address {
     string streetAddress;
     string city;
@@ -225,7 +217,6 @@ type(2) Person {
 
 Reference fields can also be abstract.
 ```
-#!c#
 type() Animal {
     string name;
 }
@@ -249,7 +240,6 @@ Lists are the first of three collection type we'll cover. In general, collection
 Lists can hold primitives.
 
 ```
-#!c#
 type(1) Person {
     string firstName;
     string lastName;
@@ -260,7 +250,6 @@ type(1) Person {
 Lists can hold enums.
 
 ```
-#!c#
 enum Hobby {
     rocketry,
     sewing,
@@ -277,7 +266,6 @@ type(1) Person {
 
 Like reference fields, lists can refer to other types or abstract types.
 ```
-#!c#
 type() Animal {
     string name;
 }
@@ -302,7 +290,6 @@ Sets are almost identical to lists, and can contain enums, references, abstract 
 To define a set, use "set" instead of "list".
 
 ```
-#!c#
 
 type(1) Person {
     string firstName;
@@ -317,7 +304,6 @@ Maps are the third and last collection type supported by PatternBuffers, and aga
 
 Here is an example, with comments to call out the interesting usages:
 ```
-#!c#
 enum Alignment {
     good,
     neutral,
@@ -347,14 +333,12 @@ type(1) MapExample {
 
 Collections do not support embedded collections. That is, something like this is not allowed:
 ```
-#!c#
 type(1) Thing {
     list<map<int,string>> bad; // This is not supported.
 }
 ```
 You could however do this to achieve almost the same effect:
 ```
-#!c#
 type(1) MapIntString {
     map<int,string> mapIntString;
 }
@@ -370,7 +354,6 @@ Hints are pairs of keys and values that are applied to enums, types, and the ove
 Imagine you had two compilers for Java and C#. You might make a schema with hints for both of these compilers, like so:
 
 ```
-#!c#
 type(1) InterestingThing {
     [java.package="com.myapp.things"]
     [cs.namespace="MyApp.Things"]
@@ -384,7 +367,6 @@ To be clear, hints aren't magic. The targeted compiler needs to know to look for
 
 Here's how other hints look:
 ```
-#!c#
 name HintExample;
 [schema.hint="sample schema hint"]  // A schema hint
 type(1) HintedType {
@@ -419,7 +401,6 @@ A few standard hints are already defined for use by compilers. All standard hint
 Used on either types or enums, this hint allows you to define a single-line comment that can be included in generated code.
 
 ```
-#!c#
 type(1) Person {
     [pb.comment="A person is a human being on Earth (so far)."] // The type comment
     string firstName;
@@ -432,7 +413,6 @@ Compilers should look for the pb.comment hint and include the text as a class or
 Used on either types or enums, this hint suggests an output path for the generated code to the compiler. For example:
 
 ```
-#!c#
 type(1) Person {
     [pb.path="Foo/Bar"] // The pb.path hint, indicating target folder name
     string firstName;
