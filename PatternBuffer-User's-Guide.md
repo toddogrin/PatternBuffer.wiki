@@ -11,7 +11,6 @@ The PatternBuffer schema language is described here, in this user's guide, but i
 The names of types, enums, and fields must conform with the PatternBuffer general name format, which in regex form looks like this:
 
 ```
-#!c#
 [a-zA-Z]{1}[a-zA-Z0-9_]*
 ```
 Or in other words, PatternBuffer names:
