@@ -56,7 +56,6 @@ An unsigned variant value is always at least one byte, and never uses more than 
 
 Here are some examples:
 ```
-#!c#
 C = continuation bit
 V = value bit
 
@@ -94,7 +93,6 @@ Here is a list of the size boundaries, or the numbers where the size of an unsig
 You can compute the expected byte size of an unsigned variant value using the formula below. For a given value V, its size in variant bytes will be:
 
 ```
-#!c#
 if V is zero
   size = 1
 else 
@@ -171,7 +169,6 @@ The number and type of these fields is defined by the type itself and its ancest
 If a type does have an ancestor, then all ancestors' field values are serialized first, starting with the type highest in the ancestry, down to the type being serialized, in the order those fields are defined in the schema. For example, imagine this schema:
 
 ```
-#!c#
 type(1) Anakin {
     int a;
     int b;
