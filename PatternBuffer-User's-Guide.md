@@ -25,7 +25,6 @@ Or in other words, PatternBuffer names:
 You may add comments to the schema definition using standard C++/Java-style comments.
 
 ```
-#!c#
 /*
     This is a block comment
 */
