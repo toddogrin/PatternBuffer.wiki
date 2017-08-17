@@ -29,7 +29,7 @@ Int values range from -2,147,483,648 to 2,147,483,647 and always consume 4 bytes
 ## *{UInt} = 4 bytes*
 UInt values range from 0 to 4,294,967,295 and always consume 4 bytes.
 
-## *Long} = 8 bytes*
+## *{Long} = 8 bytes*
 Long values range from –9,223,372,036,854,775,808 to 9,223,372,036,854,775,807 and always consume 8 bytes.
 
 ## *{ULong} = 8 bytes*
