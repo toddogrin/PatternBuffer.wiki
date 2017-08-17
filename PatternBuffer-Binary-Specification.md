@@ -101,7 +101,7 @@ else
 This formula may help determine iteration counts or allocations while serializing. Beware rounding errors when performing the log2() operation; it may be better to use a table lookup of explicit boundary values, rather than relying on the run-time to round/truncate as expected. See the C# implementation for a good example of the lookup approach.
 
 ## *{VUShort} = 1-3 bytes*
-VUShort values range from 0 to 65,535 and consume at least 1 and at most 5 bytes.
+VUShort values range from 0 to 65,535 and consume at least 1 and at most 3 bytes.
 
 ## *{VUInt} = 1-5 bytes*
 VUInt values range from 0 to 4,294,967,295 and always consume at least 1 and at most 5 bytes.
