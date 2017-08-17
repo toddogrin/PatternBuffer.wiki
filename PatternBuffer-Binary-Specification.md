@@ -1,7 +1,7 @@
-# Introduction #
+# Introduction
 This page serves as the specification for the binary form of a serialized PatternBuffer object.
 
-# Notation #
+# Notation
 The specification below describes the binary format as a sort of grammar. It uses the following notations:
 
 * {X} - A named production that defines some combination of bytes and/or other productions
@@ -12,9 +12,9 @@ The specification below describes the binary format as a sort of grammar. It use
     * A repetition by some number of a production, e.g. ({This} * Count)
 * n bytes - A specific number of bytes written to the serialization stream.
 
-# Binary Specification #
+# Binary Specification
 
-##*{Invariant} = {Short} | {UShort} | {Int} | {UInt} | {Long} | {ULong}*##
+##*{Invariant} = {Short} | {UShort} | {Int} | {UInt} | {Long} | {ULong}*
 Invariant primitives are stored using the full number of bytes for their particular type, regardless of the actual value.
 
 ##*{Short} = 2 bytes*##
