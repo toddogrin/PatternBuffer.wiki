@@ -14,28 +14,28 @@ The specification below describes the binary format as a sort of grammar. It use
 
 # Binary Specification
 
-##*{Invariant} = {Short} | {UShort} | {Int} | {UInt} | {Long} | {ULong}*
+## *{Invariant} = {Short} | {UShort} | {Int} | {UInt} | {Long} | {ULong}*
 Invariant primitives are stored using the full number of bytes for their particular type, regardless of the actual value.
 
-##*{Short} = 2 bytes*##
+## *{Short} = 2 bytes*
 Short values range from -32,768 to 32,767 and always consume 2 bytes.
 
-##*{UShort} = 2 bytes*##
+## *{UShort} = 2 bytes*
 UShort values range from 0 to 65,535 and always consume 2 bytes.
 
-##*{Int} = 4 bytes*##
+## *{Int} = 4 bytes*
 Int values range from -2,147,483,648 to 2,147,483,647 and always consume 4 bytes.
 
-##*{UInt} = 4 bytes*##
+## *{UInt} = 4 bytes*
 UInt values range from 0 to 4,294,967,295 and always consume 4 bytes.
 
-##*{Long} = 8 bytes*##
+## *Long} = 8 bytes*
 Long values range from –9,223,372,036,854,775,808 to 9,223,372,036,854,775,807 and always consume 8 bytes.
 
-##*{ULong} = 8 bytes*##
+## *{ULong} = 8 bytes*
 ULong values range from 0 to 18,446,744,073,709,551,615 and always consume 8 bytes.
 
-##*{Variant} = {UnsignedVariant} | {SignedVariant}*##
+## *{Variant} = {UnsignedVariant} | {SignedVariant}*
 A variant is a compact format for storing whole numbers. When variant primitives are serialized, the number of bytes written is a function of the value itself. Variants use to your advantage the fact that smaller numbers can be represented by fewer bytes. 
 
 Most applications use whole values that are generally small. Most applications won't deal in numbers beyond a billion, which means optimizing for storage of whole numbers yields pleasing returns.
@@ -45,11 +45,11 @@ Variants come in two types:
 * Unsigned variant -- Between 1 and 9 bytes
 * Signed variant -- Between 2 and 9 bytes
 
-##*{UnsignedVariant} = {VUShort} | {VUInt} | {VULong}*##
+## *{UnsignedVariant} = {VUShort} | {VUInt} | {VULong}*
 
 Unsigned variants use a "continuing bit" technique to allocate bytes.
 
-### Unsigned Variant Bit Pattern ###
+### Unsigned Variant Bit Pattern
 PatternBuffer unsigned variants use 7 bits of each byte to store numeric value information. They use the eighth bit as a continuation flag indicating whether or not additional value information is contained in the next byte.
 
 An unsigned variant value is always at least one byte, and never uses more than 9 bytes.
@@ -72,7 +72,7 @@ CVVVVVVV CVVVVVVV CVVVVVVV    Value
 01111111 11111111 11111111    2,097,151   2 continuation bits set, 21 value bits set = (2 ^ 21) - 1
 ```
 
-### Unsigned Variant Ranges ###
+### Unsigned Variant Ranges
 
 This system uses the fewest number of bytes per whole number stored. Normally, a value of 17 stored as a long would always take 8 bytes, while a short 17 would always use 2 bytes. With this scheme, a value of 17 is always stored in just 1 byte, regardless of the type of the field defined in the schema.
 
@@ -88,7 +88,7 @@ Here is a list of the size boundaries, or the numbers where the size of an unsig
 * Up to 72,057,594,037,927,935 - 8 bytes
 * Maximum ulong - 9 bytes
 
-### Unsigned Variant Size ###
+### Unsigned Variant Size
 
 You can compute the expected byte size of an unsigned variant value using the formula below. For a given value V, its size in variant bytes will be:
 
@@ -100,29 +100,29 @@ else
 ```
 This formula may help determine iteration counts or allocations while serializing. Beware rounding errors when performing the log2() operation; it may be better to use a table lookup of explicit boundary values, rather than relying on the run-time to round/truncate as expected. See the C# implementation for a good example of the lookup approach.
 
-##*{VUShort} = 1-3 bytes*##
+## *{VUShort} = 1-3 bytes*
 VUShort values range from 0 to 65,535 and consume at least 1 and at most 5 bytes.
 
-##*{VUInt} = 1-5 bytes*##
+## *{VUInt} = 1-5 bytes*
 VUInt values range from 0 to 4,294,967,295 and always consume at least 1 and at most 5 bytes.
 
-##*{VULong} = 1-9 bytes*##
+## *{VULong} = 1-9 bytes*
 VULong values range from 0 to 18,446,744,073,709,551,615 and consume at least 1 and at most 9 bytes.
 
-##*{SignedVariant} = {VInt} | {VLong}*##
+## *{SignedVariant} = {VInt} | {VLong}*
 
 Compared to unsigned variants, signed variants are at a disadvantage because they are stored in twos-complement form to preserve the sign of the value. Unfortunately, twos-complement undermines the bit packing scheme used for unsigned variants because very high bits are usually set, resulting in 9-byte values for slightly negative values.
 
 Rather than truncating the minimum or maximum range of a signed value, signed variants use a bit packing scheme that differs significantly from their unsigned variant brethren.
 
-### Signed Variant Bit Pattern ###
+### Signed Variant Bit Pattern
 
 A signed variant value is always at least *two* bytes, and never uses more than 9 bytes. Packing a signed variant has two steps:
 
 1. Conversion
 2. Packing
 
-#### Conversion ####
+#### Conversion
 
 Conversion is a transformation of the signed, twos-complement number into a form represents the distance from zero in positive form. The conversion process is as follows:
 
@@ -135,7 +135,7 @@ Conversion is a transformation of the signed, twos-complement number into a form
 
 This produces a value whose bit-level format leads with zeros for values that tend towards zero. As the values tend upward (towards MAX) or downward (towards MIN), more 1-bits are set in the upper range. So, we can store numbers closer to zero with fewer bytes.
 
-#### Packing ####
+#### Packing
 
 The conversion process erases the sign of the number, so we need to repack it. An extra byte is introduced here to contain the sign and the size of the variant bits computed in the conversion process. The process is:
 
@@ -147,21 +147,21 @@ The conversion process erases the sign of the number, so we need to repack it. A
 
 Of course, deserializing from this form is simply a matter of reversing the steps.
 
-##*{VInt} = 2-5 bytes*##
+## *{VInt} = 2-5 bytes*
 VInt values range from -2,147,483,648 to 2,147,483,647 and always consume at least 2 and at most 5 bytes.
 
-##*{VLong} = 2-9 bytes*##
+## *{VLong} = 2-9 bytes*
 VLong values range from –9,223,372,036,854,775,808 to 9,223,372,036,854,775,807 and consume at least 2 and at most 9 bytes.
 
-##*{Energized Bytes} = {Type ID}{Type Fields}*##
+## *{Energized Bytes} = {Type ID}{Type Fields}*
 The serialized byte stream produced by a PatternBuffer consists of the type ID of the object being serialized, followed by the values of the fields on that object.
 
-##*{Type ID} = {UnsignedVariant}*##
+## *{Type ID} = {UnsignedVariant}*
 The type ID is stored as an unsigned variant value, up to two bytes.
 
 Technically, the limit on type IDs could have been a long value, but 32000+ types seemed like a reasonable limit and eliminates the temptation to use higher number ranges that would take more bytes.
 
-##*{Type Fields} = ({Primitive} | {Enum} | {Reference} | {Aggregate})**##
+## *{Type Fields} = ({Primitive} | {Enum} | {Reference} | {Aggregate})**
 The type field values can be a primitive value, an enum value, a reference value, or an aggregate/collection value. 
 
 The number and type of these fields is defined by the type itself and its ancestry. If an object has no ancestor, the field values are serialized in order exactly as defined in the schema.
