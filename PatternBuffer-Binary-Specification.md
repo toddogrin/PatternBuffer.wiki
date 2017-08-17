@@ -161,7 +161,7 @@ The type ID is stored as an unsigned variant value, up to two bytes.
 
 Technically, the limit on type IDs could have been a long value, but 32000+ types seemed like a reasonable limit and eliminates the temptation to use higher number ranges that would take more bytes.
 
-## *{Type Fields} = ({Primitive} | {Enum} | {Reference} | {Aggregate})**
+## *{Type Fields} = ({Primitive} | {Enum} | {Reference} | {Aggregate})*
 The type field values can be a primitive value, an enum value, a reference value, or an aggregate/collection value. 
 
 The number and type of these fields is defined by the type itself and its ancestry. If an object has no ancestor, the field values are serialized in order exactly as defined in the schema.
@@ -187,83 +187,83 @@ In this scenario, the fields of an instance of "Ben" would be serialized in the 
 
 Again, serialization starts at the uppermost ancestor and descends, serializing fields in the order they are defined in each ancestor.
 
-##*{Primitive} = {Invariant} | {Variant} | {String} | {Bool} | {Byte} | {Float} | {Double}*##
+## *{Primitive} = {Invariant} | {Variant} | {String} | {Bool} | {Byte} | {Float} | {Double}*
 Primitive values can be whole numbers, strings, booleans, bytes, or decimal numbers.
 
-##*{String} = {Count}(1 byte * Count)*##
+## *{String} = {Count}(1 byte * Count)*
 String values consist of a count of the number of characters in the string (stored as an unsigned variant value), and an equivalent number of bytes for the body of the string.
 
-##*{Bool} = 1 byte*##
+## *{Bool} = 1 byte*
 A bool value takes up 1 byte. 0 is false. Anything else is true.
 
-##*{Byte} = 1 byte*##
+## *{Byte} = 1 byte*
 A byte value takes up 1 byte.
 
-##*{Float} = 4 bytes*##
+## *{Float} = 4 bytes*
 A float value takes up 4 bytes.
 
-##*{Double} = 8 bytes*##
+## *{Double} = 8 bytes*
 A double value takes up 8 bytes.
 
-##*{Enum} = 1 byte*##
+## *{Enum} = 1 byte*
 An enum values takes up 1 byte. The byte stored is the 0-based index into the enum's value list. Enums may not have more than 256 values total.
 
-##*{Reference} = {Final Reference} | {Abstract Reference} | {Enum}*##
+## *{Reference} = {Final Reference} | {Abstract Reference} | {Enum}*
 A reference value is one of three things:
 
 * A reference to a type that has no derivatives ("final")
 * A reference to an abstract type ("abstract")
 * A reference to an enum
 
-##*{Final Reference} = {Type Fields}*##
+## *{Final Reference} = {Type Fields}*
 In this case, the final serialized type of the bytes is known because it is firmly set in the schema definition. 
 
 This makes it easy on the serializer, which just writes the referred object's type field values into the byte stream.
 
-##*{Abstract Reference} = {Type ID}{Type Fields}*##
+## *{Abstract Reference} = {Type ID}{Type Fields}*
 An abstract reference field is a bit more complicated. It must first write the type ID of the referred object before writing its type field values. This is because the type of the referred object is not known until serialization time.
 
-##*{Aggregate} = {List} | {Set} | {Map}*##
+## *{Aggregate} = {List} | {Set} | {Map}*
 An aggregate field may be:
 
 * A list of items
 * A set of items
 * A map of items
 
-##*{List} = {Final List} | {Abstract List}*##
+## *{List} = {Final List} | {Abstract List}*
 A list may be either:
 
 * A list of final values (primitives, enums, or references to types that have no derivative)
 * A list of abstract values (references to abstract types)
 
-##*{Count} = {UnsignedVariant}*##
+## *{Count} = {UnsignedVariant}*
 A count value is just a whole number stored as an unsigned variant value.
 
-##*{Final List} = {Count}({Final Reference} * Count)*##
+## *{Final List} = {Count}({Final Reference} * Count)*
 A final list consists of a count of the number of items in the list, followed by that same number of final references.
 
-##*{Abstract List} = {Count}({Abstract Reference} * Count)*##
+## *{Abstract List} = {Count}({Abstract Reference} * Count)*
 An abstract list consists of a count of the number of items in the list, followed by that same number of abstract references (which in turn include their type IDs, see above).
 
-##*{Set} = {Final Set} | {Abstract Set}*##
+## *{Set} = {Final Set} | {Abstract Set}*
 A set may be either:
 
 * A set of final values (primitives, enums, or references to types that have no derivative)
 * A set of abstract values (references to abstract types)
 
-##*{Final Set} = {Count}({Final Reference} * Count)*##
+## *{Final Set} = {Count}({Final Reference} * Count)*
 A final set consists of a count of the number of items in the set, followed by that same number of final references.
 
-##*{Abstract Set} = {Count}({Abstract Reference} * Count)*##
+## *{Abstract Set} = {Count}({Abstract Reference} * Count)*
 An abstract set consists of a count of the number of items in the set, followed by that same number of abstract references (which in turn include their type IDs, see above).
 
-##*{Map} = {Key List}{Value List}*##
+## *{Map} = {Key List}{Value List}*
 A map consists of two lists: one containing the keys and one containing the values. 
 
 These sub lists must contain the same number of elements, and any deviation should result in a serialization error. The matching of key to value is done by index; that is, the value of key index 8 is the value in the value list at index 8, and so on.
 
-##*{Key List} = {List}*##
+## *{Key List} = {List}*
 A key list is simply a list of any non-aggregate value.
 
-##*{Value List} = {List}*##
+## *{Value List} = {List}*
 A value list is simply a list of any non-aggregate value.
