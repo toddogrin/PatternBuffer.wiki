@@ -485,7 +485,7 @@ type(10) Telemetry {
 }
 ```
 
-This is pretty compact already, clocking in at 26 bytes when serialized. But what if you have to send hundreds of these? And what if only the angle changes? Why transmit the position, velocity, etc. if only 4 bytes changed?
+This is pretty compact already, clocking in at 26 bytes when serialized. Now imagine you need to send telemtry for 100 asteroids rotating at a constant rate. That would be 2600 bytes every update, even though only the angle of each asteroid is changing. 
 
 Here's an optimization:
 
@@ -503,4 +503,6 @@ type(10) Telemetry {
 }
 ```
 
-Since reference fields are nullable, you can now send null values for every field that hasn't changed. In our sample use case, if only the angle changes, your Telemetry object is now only 6 bytes instead of 26 bytes. The cost here, obviously, is having to access the "value" field, but that is a small price to pay for smaller payloads.
+Since reference fields are nullable, you can now send null values for every field that hasn't changed. In our sample use case, if only the angle changes, updating our 100 asteroids consumes only 600 bytes.
+
+The cost here, obviously, is having to perform a null check, and then to access the "value" field to get at any non-null value, both small prices to pay for smaller payloads.
