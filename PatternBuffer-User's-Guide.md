@@ -96,6 +96,20 @@ type(1) Point {
 
 ```
 
+### Autonumbered Type IDs###
+
+In systems with dozens or hundreds of types, giving unique type IDs to all your types can become cumbersome. Instead of numbering types and resolving type ID collisions manually, you can use the "#" notation to have a type ID assigned automatically. For example, the following declaration will direct the compiler to automatically assign a unique type ID to the "Point" type:
+
+```
+type(#) Point {  // Notice the "#"
+    float x;
+    float y;
+}
+
+```
+
+This should assigned the smallest possible available type ID to type Point. Note that this may corrupt Points that may have been serialized earlier under a different type ID, so be careful.
+
 ###Type Inheritance###
 
 Abstract PatternBuffer types let you develop inheritance hierarchies and makes sharing collections of properties easy.  To define an abstract type, do not specify a type ID.
@@ -198,7 +212,9 @@ type(1) Monster {
 
 ###Reference Fields###
 
-Reference fields are basically embedded objects, or object references. To declare a reference field, use the name of another type as the type for the field.
+Reference fields are basically embedded objects, or object references. References are nullable; that is, PatternBuffer will successfully serialize and deserialize null references. 
+
+To declare a reference field, use the name of another type as the type for the field.
 
 ```
 type(1) Address {
@@ -236,6 +252,8 @@ type(3) Person {
 ###Lists###
 
 Lists are the first of three collection type we'll cover. In general, collection types are defined like you'd define generic or templated classes in other languages.
+
+Like references, Lists are nullable. That is, a List field that is null when serialized will deserialize as null, but List field that is an empty List will deserialize as an empty List.
 
 Lists can hold primitives.
 
@@ -287,6 +305,8 @@ type(3) Person {
 
 Sets are almost identical to lists, and can contain enums, references, abstract references, and primitives. The main difference is that the compiled PatternBuffer code will enforce uniqueness. If available, an appropriate set class for the target language should be used.
 
+Like Lists, Sets are nullable. That is, a Set field that is null when serialized will deserialize as null, but a serialized empty Set will deserialize as an empty Set.
+
 To define a set, use "set" instead of "list".
 
 ```
@@ -301,6 +321,8 @@ type(1) Person {
 ###Maps###
 
 Maps are the third and last collection type supported by PatternBuffers, and again they follow the same pattern. That is, the keys and values of a Map can take the form of enums, references, abstract references, or primitives. 
+
+Like Lists, Maps are nullable. That is, a Map field that is null when serialized will deserialize as null, but a serialized empty Map will deserialize as an empty Map.
 
 Here is an example, with comments to call out the interesting usages:
 ```
@@ -422,6 +444,7 @@ type(1) Person {
 This suggests to compilers that any code generated for the "Person" type should be written to the Foo/Bar path, relative to the compiler's output directory.
 
 #Structuring Projects#
+
 As a side-note, consider structuring your application code in a way that isolates your PatternBuffer schema, the generated code, and your application code from one another.
 
 That is, consider compiling your schema into a project that contains only generated PatternBuffer code, then including that generated code project into your actual application project (or projects).
@@ -442,3 +465,40 @@ This separates these three distinct binaries into, appropriately, three distinct
 * etc.
 
 In this way you can reuse the generated code without recompiling it for each application. You can even manage releases of that generated code using whatever package management system is appropriate for your work.
+
+#Optional Primitives#
+
+PatternBuffers don't support optional primitives, instead relying on "unboxed" primitives rather than more object-oriented primitive classes that can be slower. However, you can still implement optional primitives by getting clever with PatternBuffer reference fields.
+
+For example, imagine a Telemetry class.
+
+```
+type(10) Telemetry {
+    float positionX;
+    float positionY;
+    float velocityX;
+    float velocityY;
+    float angle;
+    float angularVelocity;
+}
+```
+
+This is pretty compact already, clocking in at 26 bytes when serialized. But what if you have to send hundreds of these? And what if only the angle changes? Why transmit the position, velocity, etc. if only 4 bytes changed?
+
+Here's an optimization:
+
+```
+type(1) NullableFloat {
+    float value;
+}
+type(10) Telemetry {
+    NullableFloat positionX;
+    NullableFloat positionY;
+    NullableFloat velocityX;
+    NullableFloat velocityY;
+    NullableFloat angle;
+    NullableFloat angularVelocity;
+}
+```
+
+Since reference fields are nullable, you can now send null values for every field that hasn't changed. In our sample use case, if only the angle changes, your Telemetry object is now only 6 bytes instead of 26 bytes. The cost here, obviously, is having to access the "value" field, but that is a small price to pay for smaller payloads.
