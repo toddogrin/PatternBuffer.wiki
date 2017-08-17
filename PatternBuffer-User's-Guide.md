@@ -21,7 +21,7 @@ Or in other words, PatternBuffer names:
 * Must start with a letter (upper or lower case)
 * May contain letters (upper and lower case), digits, and underscores
 
-##Comments##
+## Comments
 
 You may add comments to the schema definition using standard C++/Java-style comments.
 
@@ -40,7 +40,7 @@ enum MonsterType {
 ```
 Comments are not parsed as part of the schema and are simply ignored.
 
-##Schema Name##
+## Schema Name
 
 Every schema file must contain a "name" directive, which defines the name of the PatternBuffer. This name should be used by compilers to generate the final class name of the PatternBuffer.
 
@@ -50,7 +50,7 @@ name Foobar;
 ```
 If this is at the top of your schema, this name declaration would, in C#, produce a FoobarPatternBuffer class capable of serializing and deserializing all types defined in the schema.
 
-###Enums###
+### Enums
 
 PatternBuffer enums work like enums in any other language. Unlike types, enums do not require an ID in their definition.
 
@@ -64,11 +64,11 @@ enum MonsterType {
 ```
 Enums can have no more than 256 values.
 
-##Types##
+## Types
 
 PatternBuffer types are basically classes. PatternBuffer types are identified by a unique name and ID.
 
-###Type Names###
+### Type Names
 
 Type names must comply with the name format described earlier. 
 
@@ -80,7 +80,7 @@ Note that compilers may use type names to generate more than one class, but it d
 
 Again, this depends on how each compiler was written and the quirks of the language you're generating PatternBuffer code for.
 
-###Type IDs###
+### Type IDs
 
 All PatternBuffer types are identified by a unique type ID. If a compiler encounters a duplicate type ID, it is obligated to report it as an error and cancel code generation.
 
@@ -98,7 +98,7 @@ type(1) Point {
 
 ```
 
-### Autonumbered Type IDs###
+### Autonumbered Type IDs
 
 In systems with dozens or hundreds of types, giving unique type IDs to all your types can become cumbersome. Instead of numbering types and resolving type ID collisions manually, you can use the "#" notation to have a type ID assigned automatically. For example, the following declaration will direct the compiler to automatically assign a unique type ID to the "Point" type:
 
@@ -112,7 +112,7 @@ type(#) Point {  // Notice the "#"
 
 This should assigned the smallest possible available type ID to type Point. Note that this may corrupt Points that may have been serialized earlier under a different type ID, so be careful.
 
-###Type Inheritance###
+### Type Inheritance
 
 Abstract PatternBuffer types let you develop inheritance hierarchies and makes sharing collections of properties easy.  To define an abstract type, do not specify a type ID.
 
@@ -147,11 +147,11 @@ type(1) ExplosionEvent : Event {
 ```
 "Event" defines no properties but "ExplosionEvent" will extend it, and should be referrable as an "Event" in compiled code.
 
-##Fields##
+## Fields
 
 PatternBuffer types are composed of fields. You've already seen examples of this above, but there are a lot of different field type options. Let's delve into them now.
 
-###Primitive Fields###
+### Primitive Fields
 
 PatternBuffers support sixteen different primitive field types. The number in the "Bytes" column indicates its size in bytes when serialized.
 
@@ -178,7 +178,7 @@ Depending on your language, the exact implementation of these values will differ
 
 For dates, I recommend using long or ulong to hold a UNIX epoch timestamp.
 
-###Primitive Variant Fields###
+### Primitive Variant Fields
 
 It's worth spending a few more words on variants, which are any of the primitive types above that start with "v". These are called "variant" type because they can serialize to a varying number of bytes, depending on the value being stored. 
 
@@ -195,7 +195,7 @@ These types offer some trade-offs. Obviously you can use ulong everywhere, but y
 
 You might notice there is no vshort. This is because signed variants require an extra byte, and a vshort would consume 2-3 bytes, which is larger than a signed short. So, vshort does not exist because it offers no advantage.
 
-###Enum Fields###
+### Enum Fields
 
 Enums can be used like primitives in other types or abstract types.
 
@@ -212,7 +212,7 @@ type(1) Monster {
 }
 ```
 
-###Reference Fields###
+### Reference Fields
 
 Reference fields are basically embedded objects, or object references. References are nullable; that is, PatternBuffer will successfully serialize and deserialize null references. 
 
@@ -251,7 +251,7 @@ type(3) Person {
 }
 ```
 
-###Lists###
+### Lists
 
 Lists are the first of three collection type we'll cover. In general, collection types are defined like you'd define generic or templated classes in other languages.
 
@@ -303,7 +303,7 @@ type(3) Person {
 }
 ```
 
-###Sets###
+### Sets
 
 Sets are almost identical to lists, and can contain enums, references, abstract references, and primitives. The main difference is that the compiled PatternBuffer code will enforce uniqueness. If available, an appropriate set class for the target language should be used.
 
@@ -320,7 +320,7 @@ type(1) Person {
 }
 ```
 
-###Maps###
+### Maps
 
 Maps are the third and last collection type supported by PatternBuffers, and again they follow the same pattern. That is, the keys and values of a Map can take the form of enums, references, abstract references, or primitives. 
 
@@ -353,7 +353,7 @@ type(1) MapExample {
 }
 ```
 
-###Limitations of Collections###
+### Limitations of Collections
 
 Collections do not support embedded collections. That is, something like this is not allowed:
 ```
@@ -371,7 +371,7 @@ type(2) Thing {
 }
 ```
 
-##Hints##
+## Hints
 
 Hints are pairs of keys and values that are applied to enums, types, and the overall schema itself. The purpose of these is to hint to compilers how the PatternBuffer code should be generated. Basically, you can pass arguments to your compiler via hints.
 
@@ -407,21 +407,21 @@ enum HintedEnum {
 
 Note that hints must appear before the body of whatever schema element they are a part of. That is, they must appear before type fields, enum values, and between the schema name and type/enum definitions.
 
-###Hint Names###
+### Hint Names
 
 In general, hint names are dotted pairs of the form "scope.name".  "Scope" refers to the scope of the hint. Since not all hints are meaningful to all compilers, defining a scope keeps compiler hints from colliding with one another.
 
 The one exception is the "pb" scope, which is for general PatternBuffer hints. If I were to write a JavaScript compiler, I might pick hint scope "js". If someone named Marty were to make his own JavaScript compiler, he might use the "martyjs" scope for his hints.
 
-###Hint Values###
+### Hint Values
 
 Hint values are quoted, escaped strings.
 
-###Standard Hints###
+### Standard Hints
 
 A few standard hints are already defined for use by compilers. All standard hints are in the "pb" scope.
 
-####pb.comment####
+#### pb.comment
 Used on either types or enums, this hint allows you to define a single-line comment that can be included in generated code.
 
 ```
@@ -433,7 +433,7 @@ type(1) Person {
 ```
 Compilers should look for the pb.comment hint and include the text as a class or enum comment in the generated code.
 
-####pb.path####
+#### pb.path
 Used on either types or enums, this hint suggests an output path for the generated code to the compiler. For example:
 
 ```
@@ -445,7 +445,7 @@ type(1) Person {
 ```
 This suggests to compilers that any code generated for the "Person" type should be written to the Foo/Bar path, relative to the compiler's output directory.
 
-#Structuring Projects#
+# Structuring Projects
 
 As a side-note, consider structuring your application code in a way that isolates your PatternBuffer schema, the generated code, and your application code from one another.
 
@@ -468,7 +468,7 @@ This separates these three distinct binaries into, appropriately, three distinct
 
 In this way you can reuse the generated code without recompiling it for each application. You can even manage releases of that generated code using whatever package management system is appropriate for your work.
 
-#Optional Primitives#
+# Optional Primitives
 
 PatternBuffers don't support optional primitives, instead relying on "unboxed" primitives rather than more object-oriented primitive classes that can be slower. However, you can still implement optional primitives by getting clever with PatternBuffer reference fields.
 
