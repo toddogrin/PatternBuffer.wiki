@@ -153,13 +153,46 @@ VInt values range from -2,147,483,648 to 2,147,483,647 and always consume at lea
 ## *{VLong} = 2-9 bytes*
 VLong values range from –9,223,372,036,854,775,808 to 9,223,372,036,854,775,807 and consume at least 2 and at most 9 bytes.
 
-## *{Energized Bytes} = {Type ID}{Type Fields}*
+## *{Energized Bytes} = {Type ID}{Nullable Field Bits}{Type Fields}*
 The serialized byte stream produced by a PatternBuffer consists of the type ID of the object being serialized, followed by the values of the fields on that object.
 
 ## *{Type ID} = {UnsignedVariant}*
 The type ID is stored as an unsigned variant value, up to two bytes.
 
 Technically, the limit on type IDs could have been a long value, but 32000+ types seemed like a reasonable limit and eliminates the temptation to use higher number ranges that would take more bytes.
+
+## *{Nullable Field Bits} = ({Nothing} | {Nullable Field Bytes})*
+Nullable field bits are flags, one for each nullable field. Nullable fields include: Type references, Lists, Sets, and Maps. The bits, from left to right across all bytes, refer to the "nullness" of each nullable field in the type. If the nullable field has an actual value, the bit is 1; if the nullable field is null, the bit is set to 0.
+
+When deserializing, the PatternBuffer code knows whether or not to deserialize nullable field data based on whether or not the corresponding bit is set to 1.
+
+For example, imagine the following type:
+
+```
+type(#) Thing {
+    int a;
+    OtherThing b;
+    string c;
+    list<OtherThing> d;
+    set<int> e;
+}
+```
+
+When serialized, a Thing's byte stream would include 1 byte of nullable field bits, of which 3 bits would be relevant. If, for example, fields b, d, and e were set to actual values, the bits would be set like so:
+
+```
+11100000
+```
+
+Note that fields a and c are ignored; primitives are not nullable, and so have no corresponding nullable bits.
+
+For every 8 nullable fields in a type, there will be one byte's worth of nullable bit flags included in the serialized form of that type.
+
+## *{Nullable Field Bytes} = n bytes*
+This represents a group of nullable field bits. 
+
+## *{Nothing} = 0 bytes*
+This represents zero bytes. It's mainly here to help express values that may or may not be present, like the nullable field bits.
 
 ## *{Type Fields} = ({Primitive} | {Enum} | {Reference} | {Aggregate})*
 The type field values can be a primitive value, an enum value, a reference value, or an aggregate/collection value. 
