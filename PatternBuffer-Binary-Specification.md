@@ -184,9 +184,9 @@ When serialized, a Thing's byte stream would include 1 byte of nullable field bi
 11100000
 ```
 
-Note that fields a and c are ignored; primitives are not nullable, and so have no corresponding nullable bits.
+For every 8 nullable fields in a type, there will be one byte's worth of nullable bit flags included in the serialized form of that type. Note that fields a and c are ignored; primitives are not nullable, and so have no corresponding nullable bits.
 
-For every 8 nullable fields in a type, there will be one byte's worth of nullable bit flags included in the serialized form of that type.
+Also note that all nullable fields in a type's ancestry are included in the nullable bits. The first nullable bit corresponds to the first nullable field in the uppermost ancestor that defines one, and follows in order, down the ancestry, top to bottom as the fields are defined in the schema.
 
 ## *{Nullable Field Bytes} = n bytes*
 This represents a group of nullable field bits. 
